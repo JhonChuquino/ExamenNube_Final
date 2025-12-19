@@ -1,0 +1,329 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Panel Administrativo - Supermercado</title>
+    <link rel="stylesheet" href="super.css">
+</head>
+<body>
+    <!-- Navegación Superior -->
+    <nav class="navbar">
+        <div class="nav-container">
+            <div class="nav-left">
+                <h1 class="logo">🛒 SuperMercado Admin</h1>
+            </div>
+            <div class="nav-right">
+                <span class="user-info" id="userInfo">
+                    <span class="user-icon">👤</span>
+                    <span id="userName">Usuario</span>
+                </span>
+                <button class="btn-logout" onclick="logout()">
+                    Cerrar Sesión
+                </button>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Sidebar -->
+    <div class="sidebar" id="sidebar">
+        <ul class="sidebar-menu">
+            <li class="menu-item active" onclick="showSection('dashboard')">
+                <span class="menu-icon">📊</span>
+                <span class="menu-text">Dashboard</span>
+            </li>
+            <li class="menu-item" onclick="showSection('inventario')">
+                <span class="menu-icon">📦</span>
+                <span class="menu-text">Inventario</span>
+            </li>
+            <li class="menu-item" onclick="showSection('ordenes')">
+                <span class="menu-icon">🛍️</span>
+                <span class="menu-text">Órdenes</span>
+            </li>
+            <li class="menu-item" onclick="showSection('categorias')">
+                <span class="menu-icon">🏷️</span>
+                <span class="menu-text">Categorías</span>
+            </li>
+            <li class="menu-item" onclick="showSection('reportes')">
+                <span class="menu-icon">📈</span>
+                <span class="menu-text">Reportes</span>
+            </li>
+        </ul>
+    </div>
+
+    <!-- Contenido Principal -->
+    <div class="main-content">
+        <!-- Sección Dashboard -->
+        <section id="dashboardSection" class="content-section active">
+            <div class="section-header">
+                <h2>Dashboard</h2>
+                <p>Resumen general del supermercado</p>
+            </div>
+
+            <!-- Tarjetas de Estadísticas -->
+            <div class="stats-grid">
+                <div class="stat-card stat-primary">
+                    <div class="stat-icon">💰</div>
+                    <div class="stat-content">
+                        <h3>Ingresos Totales</h3>
+                        <p class="stat-value" id="totalRevenue">$0.00</p>
+                        <span class="stat-label">Total acumulado</span>
+                    </div>
+                </div>
+
+                <div class="stat-card stat-success">
+                    <div class="stat-icon">🛍️</div>
+                    <div class="stat-content">
+                        <h3>Total Órdenes</h3>
+                        <p class="stat-value" id="totalOrders">0</p>
+                        <span class="stat-label">Órdenes procesadas</span>
+                    </div>
+                </div>
+
+                <div class="stat-card stat-warning">
+                    <div class="stat-icon">⏳</div>
+                    <div class="stat-content">
+                        <h3>Órdenes Pendientes</h3>
+                        <p class="stat-value" id="pendingOrders">0</p>
+                        <span class="stat-label">Por procesar</span>
+                    </div>
+                </div>
+
+                <div class="stat-card stat-info">
+                    <div class="stat-icon">✅</div>
+                    <div class="stat-content">
+                        <h3>Órdenes Completadas</h3>
+                        <p class="stat-value" id="completedOrders">0</p>
+                        <span class="stat-label">Finalizadas</span>
+                    </div>
+                </div>
+
+                <div class="stat-card stat-danger">
+                    <div class="stat-icon">📦</div>
+                    <div class="stat-content">
+                        <h3>Productos</h3>
+                        <p class="stat-value" id="totalProducts">0</p>
+                        <span class="stat-label">En inventario</span>
+                    </div>
+                </div>
+
+                <div class="stat-card stat-secondary">
+                    <div class="stat-icon">⚠️</div>
+                    <div class="stat-content">
+                        <h3>Stock Bajo</h3>
+                        <p class="stat-value" id="lowStock">0</p>
+                        <span class="stat-label">Productos críticos</span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Actividad Reciente -->
+            <div class="activity-section">
+                <h3>Actividad Reciente</h3>
+                <div class="activity-list" id="activityList">
+                    <!-- Se llenará dinámicamente -->
+                </div>
+            </div>
+        </section>
+
+        <!-- Sección Inventario -->
+        <section id="inventarioSection" class="content-section">
+            <div class="section-header">
+                <h2>Gestión de Inventario</h2>
+                <button class="btn btn-primary" onclick="openAddProductModal()">
+                    ➕ Agregar Producto
+                </button>
+            </div>
+
+            <!-- Filtros y Búsqueda -->
+            <div class="filters-bar">
+                <div class="search-box">
+                    <input type="text" id="searchProducts" placeholder="🔍 Buscar productos..." onkeyup="filterInventory()">
+                </div>
+                <div class="filter-group">
+                    <select id="categoryFilterInventory" onchange="filterInventory()">
+                        <option value="">Todas las categorías</option>
+                    </select>
+                    <select id="stockFilter" onchange="filterInventory()">
+                        <option value="">Todo el stock</option>
+                        <option value="low">Stock bajo (< 50)</option>
+                        <option value="medium">Stock medio (50-150)</option>
+                        <option value="high">Stock alto (> 150)</option>
+                    </select>
+                </div>
+            </div>
+
+            <!-- Tabla de Inventario -->
+            <div class="data-table">
+                <table id="inventoryTable">
+                    <thead>
+                        <tr>
+                            <th>ID</th>
+                            <th>Producto</th>
+                            <th>Categoría</th>
+                            <th>Precio</th>
+                            <th>Stock</th>
+                            <th>Estado</th>
+                            <th>Acciones</th>
+                        </tr>
+                    </thead>
+                    <tbody id="inventoryTableBody">
+                        <!-- Se llenará dinámicamente -->
+                    </tbody>
+                </table>
+            </div>
+        </section>
+
+        <!-- Sección Órdenes -->
+        <section id="ordenesSection" class="content-section">
+            <div class="section-header">
+                <h2>Gestión de Órdenes</h2>
+                <div class="header-actions">
+                    <select id="statusFilterOrders" onchange="filterOrders()">
+                        <option value="">Todos los estados</option>
+                        <option value="pendiente">Pendiente</option>
+                        <option value="procesando">Procesando</option>
+                        <option value="completada">Completada</option>
+                        <option value="cancelada">Cancelada</option>
+                    </select>
+                </div>
+            </div>
+
+            <!-- Lista de Órdenes -->
+            <div class="orders-grid" id="ordersGrid">
+                <!-- Se llenará dinámicamente -->
+            </div>
+        </section>
+
+        <!-- Sección Categorías -->
+        <section id="categoriasSection" class="content-section">
+            <div class="section-header">
+                <h2>Gestión de Categorías</h2>
+                <button class="btn btn-primary" onclick="openAddCategoryModal()">
+                    ➕ Nueva Categoría
+                </button>
+            </div>
+
+            <div class="categories-grid" id="categoriesGrid">
+                <!-- Se llenará dinámicamente -->
+            </div>
+        </section>
+
+        <!-- Sección Reportes -->
+        <section id="reportesSection" class="content-section">
+            <div class="section-header">
+                <h2>Reportes y Análisis</h2>
+            </div>
+
+            <div class="reports-container">
+                <div class="report-card">
+                    <h3>📊 Ventas por Categoría</h3>
+                    <div id="salesByCategory" class="report-content">
+                        <!-- Se llenará dinámicamente -->
+                    </div>
+                </div>
+
+                <div class="report-card">
+                    <h3>📈 Productos Más Vendidos</h3>
+                    <div id="topProducts" class="report-content">
+                        <!-- Se llenará dinámicamente -->
+                    </div>
+                </div>
+
+                <div class="report-card">
+                    <h3>⚠️ Alertas de Stock</h3>
+                    <div id="stockAlerts" class="report-content">
+                        <!-- Se llenará dinámicamente -->
+                    </div>
+                </div>
+
+                <div class="report-card">
+                    <h3>💵 Resumen Financiero</h3>
+                    <div id="financialSummary" class="report-content">
+                        <!-- Se llenará dinámicamente -->
+                    </div>
+                </div>
+            </div>
+        </section>
+    </div>
+
+    <!-- Modal Agregar/Editar Producto -->
+    <div id="productModal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3 id="modalTitle">Agregar Producto</h3>
+                <button class="close-modal" onclick="closeProductModal()">&times;</button>
+            </div>
+            <form id="productForm">
+                <div class="form-grid">
+                    <div class="form-group">
+                        <label for="productId">ID del Producto *</label>
+                        <input type="text" id="productId" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="productName">Nombre *</label>
+                        <input type="text" id="productName" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="productCategory">Categoría *</label>
+                        <select id="productCategory" required>
+                            <!-- Se llenará dinámicamente -->
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label for="productPrice">Precio *</label>
+                        <input type="number" step="0.01" id="productPrice" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="productStock">Stock *</label>
+                        <input type="number" id="productStock" required>
+                    </div>
+                </div>
+                <div class="form-group">
+                    <label for="productDescription">Descripción</label>
+                    <textarea id="productDescription" rows="3"></textarea>
+                </div>
+                <div class="modal-actions">
+                    <button type="button" class="btn btn-secondary" onclick="closeProductModal()">Cancelar</button>
+                    <button type="submit" class="btn btn-primary">Guardar</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Modal Categoría -->
+    <div id="categoryModal" class="modal">
+        <div class="modal-content modal-small">
+            <div class="modal-header">
+                <h3>Nueva Categoría</h3>
+                <button class="close-modal" onclick="closeCategoryModal()">&times;</button>
+            </div>
+            <form id="categoryForm">
+                <div class="form-group">
+                    <label for="categoryName">Nombre de la Categoría *</label>
+                    <input type="text" id="categoryName" required>
+                </div>
+                <div class="modal-actions">
+                    <button type="button" class="btn btn-secondary" onclick="closeCategoryModal()">Cancelar</button>
+                    <button type="submit" class="btn btn-primary">Crear</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Modal Ver Detalles de Orden -->
+    <div id="orderDetailModal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3>Detalles de la Orden</h3>
+                <button class="close-modal" onclick="closeOrderDetailModal()">&times;</button>
+            </div>
+            <div id="orderDetailContent">
+                <!-- Se llenará dinámicamente -->
+            </div>
+        </div>
+    </div>
+
+    <script src="super.js"></script>
+</body>
+</html>

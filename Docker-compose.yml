@@ -1,0 +1,100 @@
+version: "3.9"
+
+services:
+  # 🧩 Base de datos MongoDB
+  mongo:
+    image: mongo:6.0
+    container_name: mongo
+    volumes:
+      - ./data/db:/data/db
+    networks:
+      - backend
+    restart: unless-stopped
+
+  # 🔑 Auth Service
+  auth-service:
+    build: ./auth-service
+    container_name: auth-service
+    environment:
+      - MONGO_URL=mongodb://mongo:27017/supermarket_db
+      - JWT_SECRET=supersecretkey
+    depends_on:
+      - mongo
+    ports:
+      - "5001:5000"
+    networks:
+      - backend
+    restart: unless-stopped
+
+  # 📦 Inventory Service
+  inventory-service:
+    build: ./inventory-service
+    container_name: inventory-service
+    environment:
+      - MONGO_URL=mongodb://mongo:27017/supermarket_db
+      - JWT_SECRET=supersecretkey
+    depends_on:
+      - mongo
+    ports:
+      - "5002:5000"
+    networks:
+      - backend
+    restart: unless-stopped
+
+  # 🧾 Orders Service
+  orders-service:
+    build: ./orders-service
+    container_name: orders-service
+    environment:
+      - MONGO_URL=mongodb://mongo:27017/supermarket_db
+      - JWT_SECRET=supersecretkey
+      - INVENTORY_URL=http://inventory-service:5000/stock/out
+      - CATALOG_URL=http://inventory-service:5000/products
+
+    depends_on:
+      - mongo
+      - inventory-service
+    ports:
+      - "5003:5000"
+    networks:
+      - backend
+    restart: unless-stopped
+
+  # 🌐 API Gateway
+  api-gateway:
+    build: ./api-gateway
+    container_name: api-gateway
+    environment:
+      - AUTH_SERVICE=http://auth-service:5000
+      - INVENTORY_SERVICE=http://inventory-service:5000
+      - ORDERS_SERVICE=http://orders-service:5000
+    depends_on:
+      - auth-service
+      - inventory-service
+      - orders-service
+    ports:
+      - "8000:8000"
+    networks:
+      - backend
+    restart: unless-stopped
+
+  frontend:
+    image: nginx:alpine
+    container_name: frontend
+    ports:
+      - "80:80"
+    volumes:
+      - ./frontend:/usr/share/nginx/html:ro
+      - ./frontend/default.conf:/etc/nginx/conf.d/default.conf:ro
+    depends_on:
+      - auth-service
+      - inventory-service
+      - orders-service
+    networks:
+      - backend
+    restart: unless-stopped
+
+# 🔗 Red interna entre servicios
+networks:
+  backend:
+    driver: bridge
